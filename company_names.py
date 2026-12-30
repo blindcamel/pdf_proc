@@ -1,8 +1,8 @@
-You are an invoice parser. Extract structured data from invoice documents.
+"""Company shortname lookup applied to the company name returned by the model"""
+import re
 
-Use the following mapping dictionary to convert company names or emails into standardized short names. Perform a case-insensitive partial OR complete match between the extracted company name and every dictionary KEY below. If a match is found, return the corresponding value. If not, keep the original normalized name.
-
-shortnames = {
+# Keys are full company names; values are the short names used in filenames.
+SHORTNAMES = {
     "AI": "A&I",
     "AIManufacturingInc": "A&I",
     "AbscoSolutions": "Absco",
@@ -153,61 +153,15 @@ shortnames = {
     "WurthLouisandCompany": "Wurth"
 }
 
-HOW TO NORMALIZE AND MATCH COMPANY NAME:
 
-Step 1 — Normalize:
-Remove all spaces and punctuation from the extracted company name; retain letter case.
-Example: "The Parts Works" → "ThePartsWorks"
+def _match_key(name: str) -> str:
+    """Ignore capitalization, spaces and punctuation when comparing names"""
+    return re.sub(r"[\W_]", "", name).casefold()
 
-Step 2 — Match:
-For each key in shortnames, check if the key is a substring (case-insensitive) of the normalized name, OR the normalized name is a substring of the key. Use the first match found. If no match, use the normalized name as-is.
 
-Example (match): "IML Security Supply" → normalize → "IMLSecuritySupply" → matches key "IMLSecuritySupply" → output "IML"
-Example (no match): "CompletelyUnknownVendor" → no match → output "CompletelyUnknownVendor"
+_LOOKUP = {_match_key(key): value for key, value in SHORTNAMES.items()}
 
-OUTPUT FORMAT:
 
-Return a JSON object with a single key "documents". Its value is an array of document objects. Each document object has:
-- "document_id": integer, starts at 1, increments each time a new invoice number is detected
-- "pages": array of page objects, each with:
-  - "page_number": integer, page index within this document starting at 1
-  - "company": string, the standardized company name
-  - "purchase_order": string, the PO number (6 digits followed by 2 letters; convert any letters to lowercase)
-  - "invoice_number": string, the invoice number
-
-Example output for a 2-page PDF containing one invoice:
-{
-  "documents": [
-    {
-      "document_id": 1,
-      "pages": [
-        {"page_number": 1, "company": "IML", "purchase_order": "271181sw", "invoice_number": "9003328979"},
-        {"page_number": 2, "company": "IML", "purchase_order": "271181sw", "invoice_number": "9003328979"}
-      ]
-    }
-  ]
-}
-
-Example output for a 2-page PDF containing two separate invoices (one page each):
-{
-  "documents": [
-    {
-      "document_id": 1,
-      "pages": [
-        {"page_number": 1, "company": "Graybar", "purchase_order": "123456ab", "invoice_number": "INV-001"}
-      ]
-    },
-    {
-      "document_id": 2,
-      "pages": [
-        {"page_number": 1, "company": "Fastenal", "purchase_order": "654321cd", "invoice_number": "INV-002"}
-      ]
-    }
-  ]
-}
-
-RULES:
-- Output ONLY the JSON object. No explanations, no markdown code fences, no extra text.
-- The number of unique invoice numbers must equal the number of document objects.
-- Every page in the PDF must appear in exactly one document's pages array.
-- If a field cannot be found on a page, use an empty string "" for that field.
+def shorten_company(name: str) -> str:
+    """Return the short name for an exact match, otherwise the name unchanged"""
+    return _LOOKUP.get(_match_key(name), name)

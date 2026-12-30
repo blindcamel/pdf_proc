@@ -28,7 +28,8 @@ description: FastAPI service that watches a directory for invoice PDFs, extracts
 | `main.py` | FastAPI app, Watchdog file watcher, PDF splitting, all API endpoints |
 | `invoice_data_extractor.py` | OpenAI Responses API integration, JSON schema, token tracking |
 | `pdf_renamer.py` | Sanitizes and renames PDFs based on extracted data |
-| `PDFProc_Prompt.txt` | System prompt loaded at runtime; contains company shortname dictionary |
+| `PDFProc_Prompt.txt` | System prompt loaded at runtime; contains company name normalization rules |
+| `company_names.py` | Company shortname dictionary and exact-match lookup |
 | `static/index.html` | Frontend web UI |
 | `compose.yml` | Docker Compose dev setup (port 8000) |
 
@@ -103,7 +104,7 @@ description: FastAPI service that watches a directory for invoice PDFs, extracts
 
 ### Company name
 - Spaces and punctuation removed; capitalization retained.
-- Matched case-insensitively against the shortname dictionary in `PDFProc_Prompt.txt`. First match wins.
+- Exact match (ignoring capitalization and punctuation) against the dictionary in `company_names.py`, applied after the API response. No partial matches.
 - Example: `"The Parts Works"` → `"TPW"`
 
 ### Purchase order number
@@ -166,7 +167,7 @@ description: FastAPI service that watches a directory for invoice PDFs, extracts
 4. Update consumers: `pdf_renamer.py`, `PDFSplitter` in `main.py`, and any status/logging code.
 
 ### Add a company shortname
-Edit `PDFProc_Prompt.txt` — the shortname dictionary is defined there. Format: `"NormalizedKey": "Shortname"`.
+Edit `SHORTNAMES` in `company_names.py`. Format: `"NormalizedKey": "Shortname"`.
 
 ### Debug a failed PDF
 1. Check `GET /processing-status/{filename}` for the error message.

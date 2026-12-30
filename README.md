@@ -8,7 +8,7 @@
 2. **Trigger processing** by selecting the ZIP and clicking "Process Selected File" (or `POST /process/{filename}`). PDFs are extracted from the ZIP into the `filein/` watch directory.
 3. **Automatic processing** begins immediately — the file watcher detects new PDFs and queues them for extraction.
 4. Each PDF is uploaded to OpenAI's **Responses API** (`gpt-4.1-mini`) with a structured JSON schema. The model extracts:
-   - **Company Name** — normalized and matched against a shortname dictionary
+   - **Company Name** — normalized by the model, then shortened in Python
    - **Purchase Order Number** — 6 digits + 2+ lowercase letters (e.g. `123456ab`)
    - **Invoice Number**
 5. Files are **renamed** to `CompanyName PO# InvoiceNumber.pdf` and moved to `processed/`.
@@ -34,11 +34,11 @@ Files with uppercase extensions (e.g. `.PDF`) are now normalized to lowercase (`
 
 ## Company Name Normalization
 
-Company names are normalized and matched against a shortname dictionary (defined in `PDFProc_Prompt.txt`). The process:
+The model normalizes the company name. Python then looks it up in the shortname dictionary in `company_names.py`.
 
-1. **Normalize**: Remove all spaces and punctuation, retain letter case.  
+1. **Normalize** (model, `PDFProc_Prompt.txt`): Remove all spaces and punctuation, retain letter case.  
    Example: `"The Parts Works"` → `"ThePartsWorks"`
-2. **Match**: Case-insensitive substring match against dictionary keys. First match wins.  
+2. **Match** (Python): Exact match of the whole name against a dictionary key, ignoring capitalization and punctuation. No partial matches.  
    Example: `"IMLSecuritySupply"` → `"IML"`
 3. **No match**: Use the normalized name as-is.
 
@@ -104,7 +104,7 @@ If a field cannot be extracted, an empty string `""` is used.
 
 ### Company Name
 - Spaces and punctuation removed; capitalization retained.
-- Matched against shortname dictionary (case-insensitive partial match).
+- Exact match against the shortname dictionary in `company_names.py`.
 - Example: `"The Parts Works"` → `"TPW"`
 
 ### Purchase Order Number

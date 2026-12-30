@@ -8,7 +8,7 @@ class PDFRenamer:
     """Handles renaming of PDF files based on extracted invoice data"""
     
     def __init__(self):
-        self.valid_chars = '-_.() abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+        self.valid_chars = '-_.()& abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
 
     def sanitize_filename(self, filename: str) -> str:
         """Remove invalid characters from filename"""

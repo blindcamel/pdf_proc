@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Optional
 from dotenv import load_dotenv
 from openai import AsyncOpenAI
+from company_names import shorten_company
 
 logger = logging.getLogger(__name__)
 
@@ -216,7 +217,7 @@ class InvoiceDataExtractor:
                 for inv in invoices:
                     key = (inv["document_id"], inv["page_number"])
                     dict_obj[key] = [
-                        inv["company"],
+                        shorten_company(inv["company"]),
                         inv["purchase_order"],
                         inv["invoice_number"],
                     ]
