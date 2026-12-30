@@ -56,7 +56,7 @@ SHORTNAMES = {
     "ferguson@billtrust.com": "Ferg",
     "FergusonEnterprises": "Ferg",
     "FERGUSONENTERPRISESLLC": "Ferg",
-    "FERGUSONENTERPRISESLLC#3007": "Ferg"
+    "FERGUSONENTERPRISESLLC#3007": "Ferg",
     "FergusonFireFab": "Ferg",
     "FisheriesSupplyCompanyInc": "Fisheries",
     "GenscoInc": "Gensco",
